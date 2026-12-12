@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { UNLOCKED_STAGE, type StageLevel } from "./stages";
 import type {
   AnalysisRequest,
   AnalysisResponse,
@@ -27,11 +28,13 @@ interface RobustGeneState {
   analysisResults: AnalysisResponse | null;
   isLoading: boolean;
   parameters: AnalysisParameters;
+  unlockedStage: StageLevel;
   setFile: (file: File | null) => void;
   setUploadResult: (data: UploadResponse, file: File, isDemo: boolean) => void;
   setAnalysisResults: (results: AnalysisResponse | null) => void;
   setIsLoading: (loading: boolean) => void;
   setParameters: (partial: Partial<AnalysisParameters>) => void;
+  setUnlockedStage: (stage: StageLevel) => void;
   clearDataset: () => void;
 }
 
@@ -45,6 +48,7 @@ export const useRobustGeneStore = create<RobustGeneState>((set) => ({
   analysisResults: null,
   isLoading: false,
   parameters: DEFAULT_PARAMETERS,
+  unlockedStage: UNLOCKED_STAGE,
   setFile: (file) => set({ file }),
   setUploadResult: (data, file, isDemo) =>
     set({
@@ -62,6 +66,7 @@ export const useRobustGeneStore = create<RobustGeneState>((set) => ({
     set((state) => ({
       parameters: { ...state.parameters, ...partial },
     })),
+  setUnlockedStage: (unlockedStage) => set({ unlockedStage }),
   clearDataset: () =>
     set({
       file: null,

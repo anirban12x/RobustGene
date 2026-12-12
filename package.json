@@ -1,0 +1,13 @@
+{
+  "name": "robustgene",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RobustGene — Reliable Gene Prioritization in Noisy Biological Networks (Group 14)",
+  "scripts": {
+    "dev": "node scripts/run-all.mjs dev",
+    "build": "npm --prefix frontend run build",
+    "start": "node scripts/run-all.mjs start",
+    "typecheck": "npm --prefix frontend run typecheck",
+    "test": "node scripts/run-all.mjs test"
+  }
+}

@@ -43,6 +43,7 @@ export default function PrototypePage() {
     analysisResults,
     isLoading,
     parameters,
+    unlockedStage,
     setUploadResult,
     setAnalysisResults,
     setIsLoading,
@@ -52,9 +53,9 @@ export default function PrototypePage() {
   const [isUploading, setIsUploading] = React.useState(false);
   const [uploadError, setUploadError] = React.useState<string | null>(null);
 
-  const allowCustomUpload = isFeatureUnlocked("customUpload");
-  const allowSliders = isFeatureUnlocked("parameterSliders");
-  const allowKpis = isFeatureUnlocked("kpiCards");
+  const allowCustomUpload = isFeatureUnlocked("customUpload", unlockedStage);
+  const allowSliders = isFeatureUnlocked("parameterSliders", unlockedStage);
+  const allowKpis = isFeatureUnlocked("kpiCards", unlockedStage);
 
   const runWithFile = async (file: File, demoFlag: boolean) => {
     setUploadError(null);
@@ -64,18 +65,21 @@ export default function PrototypePage() {
       setUploadResult(up, file, demoFlag);
       setIsUploading(false);
       setIsLoading(true);
-      const res = await runAnalysis({
-        dataset_id: up.dataset_id,
-        ...(allowSliders
-          ? parameters
-          : {
-              damping_factor: 0.85,
-              perturbation_rate: 0.1,
-              num_variants: 50,
-              top_k_fraction: 0.05,
-              seed: 42,
-            }),
-      });
+      const res = await runAnalysis(
+        {
+          dataset_id: up.dataset_id,
+          ...(allowSliders
+            ? parameters
+            : {
+                damping_factor: 0.85,
+                perturbation_rate: 0.1,
+                num_variants: 50,
+                top_k_fraction: 0.05,
+                seed: 42,
+              }),
+        },
+        up.graph_data,
+      );
       setAnalysisResults(res);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Prototype run failed.";
@@ -267,7 +271,10 @@ export default function PrototypePage() {
                   onClick={async () => {
                     setIsLoading(true);
                     try {
-                      const res = await runAnalysis({ dataset_id: datasetId, ...parameters });
+                      const res = await runAnalysis(
+                        { dataset_id: datasetId, ...parameters },
+                        graphData,
+                      );
                       setAnalysisResults(res);
                     } finally {
                       setIsLoading(false);

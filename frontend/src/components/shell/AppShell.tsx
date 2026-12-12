@@ -3,25 +3,49 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Lock, Menu, MonitorPlay, Compass, X } from "lucide-react";
+import { Compass, Lock, Menu, MonitorPlay, Settings, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { SITE_PAGES } from "@/lib/pages";
-import {
-  isStageUnlocked,
-  STAGES,
-  UNLOCKED_STAGE,
-  type StageLevel,
-} from "@/lib/stages";
+import { isStageUnlocked, STAGES, type StageLevel } from "@/lib/stages";
+import { useRobustGeneStore } from "@/lib/store";
+
+const STAGE_STORAGE_KEY = "robustgene_unlocked_stage";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { unlockedStage, setUnlockedStage } = useRobustGeneStore();
+
   const [selectedStageView, setSelectedStageView] = React.useState<StageLevel>(1);
   const [lockedModalStage, setLockedModalStage] = React.useState<StageLevel | null>(null);
+  const [settingsOpen, setSettingsOpen] = React.useState(false);
   const [isPresenting, setIsPresenting] = React.useState(false);
   const [tourActive, setTourActive] = React.useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(STAGE_STORAGE_KEY);
+      if (saved === "1" || saved === "2" || saved === "3") {
+        setUnlockedStage(Number(saved) as StageLevel);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [setUnlockedStage]);
+
+  const handleChangeUnlockedStage = (stage: StageLevel) => {
+    setUnlockedStage(stage);
+    if (selectedStageView > stage) {
+      setSelectedStageView(stage);
+    }
+    try {
+      window.localStorage.setItem(STAGE_STORAGE_KEY, String(stage));
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const currentIdx = Math.max(
     0,
@@ -47,7 +71,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [isPresenting, currentIdx, router]);
 
   const handleStageClick = (stage: StageLevel) => {
-    if (!isStageUnlocked(stage)) {
+    if (!isStageUnlocked(stage, unlockedStage)) {
       setLockedModalStage(stage);
       return;
     }
@@ -92,7 +116,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {/* Stage Switcher */}
             <div className="flex items-center border border-[#CBD5E1] bg-[#F1F5F9] p-0.5">
               {([1, 2, 3] as StageLevel[]).map((stageNum) => {
-                const unlocked = isStageUnlocked(stageNum);
+                const unlocked = isStageUnlocked(stageNum, unlockedStage);
                 const active = unlocked && selectedStageView === stageNum;
                 return (
                   <button
@@ -133,6 +157,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <MonitorPlay className="mr-1.5 h-3.5 w-3.5" />
               {isPresenting ? "Exit Present (Esc)" : "Present"}
             </Button>
+
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              aria-label="Stage Settings"
+              onClick={() => setSettingsOpen(true)}
+            >
+              <Settings className="h-3.5 w-3.5" />
+            </Button>
           </div>
         </div>
 
@@ -145,7 +179,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <span className="text-[#0F172A]">{currentPage.tourNote}</span>
             </div>
             <span className="font-mono text-[#475569]">
-              Stage unlocked: {UNLOCKED_STAGE} ({STAGES[UNLOCKED_STAGE].label})
+              Stage unlocked: {unlockedStage} ({STAGES[unlockedStage].label})
             </span>
           </div>
         )}
@@ -182,9 +216,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         : "bg-white text-[#0F172A] hover:bg-[#F1F5F9]"
                     }`}
                   >
-                    <span
-                      className={`font-mono ${isActive ? "text-white" : "text-[#475569]"}`}
-                    >
+                    <span className={`font-mono ${isActive ? "text-white" : "text-[#475569]"}`}>
                       {p.num}
                     </span>
                     <span className="truncate">{p.title}</span>
@@ -233,10 +265,60 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </ul>
               </div>
               <p className="font-mono text-xs text-[#475569]">
-                Controlled by NEXT_PUBLIC_UNLOCKED_STAGE (currently {UNLOCKED_STAGE}).
+                Currently unlocked: Stage {unlockedStage} ({STAGES[unlockedStage].label}).
               </p>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Settings Dialog (Toggle Unlocked Stage) */}
+      <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 font-mono text-sm uppercase tracking-wider">
+              <Settings className="h-4 w-4 text-[#0F172A]" />
+              Evaluation Stage Settings
+            </DialogTitle>
+          </DialogHeader>
+          <div className="mt-4 space-y-3 text-sm">
+            <p className="text-xs text-[#475569]">
+              Select the active evaluation stage. Cumulative unlocking controls access to Stage 2
+              (custom CSV upload, parameter sliders, KPI cards) and Stage 3 views.
+            </p>
+            <div className="space-y-2">
+              {([1, 2, 3] as StageLevel[]).map((stageNum) => {
+                const meta = STAGES[stageNum];
+                const isSelected = unlockedStage === stageNum;
+                return (
+                  <button
+                    key={stageNum}
+                    type="button"
+                    onClick={() => handleChangeUnlockedStage(stageNum)}
+                    className={`w-full border p-3 text-left transition-colors ${
+                      isSelected
+                        ? "border-[#0F172A] bg-[#0F172A] text-white"
+                        : "border-[#CBD5E1] bg-white text-[#0F172A] hover:border-[#0F172A]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between font-mono text-xs font-semibold">
+                      <span>
+                        STAGE {stageNum} · {meta.semesterLabel}
+                      </span>
+                      <span>{isSelected ? "ACTIVE" : "SELECT"}</span>
+                    </div>
+                    <p
+                      className={`mt-1 text-xs ${
+                        isSelected ? "text-[#CBD5E1]" : "text-[#475569]"
+                      }`}
+                    >
+                      {meta.summary}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
     </div>

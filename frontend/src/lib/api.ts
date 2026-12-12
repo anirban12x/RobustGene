@@ -1,8 +1,19 @@
 import axios from "axios";
-import type { AnalysisRequest, AnalysisResponse, UploadResponse } from "./types";
+import type {
+  AnalysisRequest,
+  AnalysisResponse,
+  GraphData,
+  UploadResponse,
+} from "./types";
+
+const defaultBaseUrl =
+  process.env.NEXT_PUBLIC_API_URL ??
+  (process.env.NEXT_PUBLIC_USE_LOCAL_BACKEND === "true"
+    ? "http://localhost:8000/api"
+    : "/api");
 
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api",
+  baseURL: defaultBaseUrl,
   timeout: 120_000,
 });
 
@@ -33,7 +44,9 @@ export const uploadDataset = async (file: File): Promise<UploadResponse> => {
 
 export const runAnalysis = async (
   params: AnalysisRequest,
+  graphData?: GraphData | null,
 ): Promise<AnalysisResponse> => {
-  const response = await api.post<AnalysisResponse>("/analyze", params);
+  const payload = graphData ? { ...params, graph_data: graphData } : params;
+  const response = await api.post<AnalysisResponse>("/analyze", payload);
   return response.data;
 };
