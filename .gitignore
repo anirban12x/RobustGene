@@ -12,3 +12,7 @@ npm-debug.log*
 
 # Large raw evaluation downloads
 backend/evaluation/data/
+
+# TypeScript & Vercel local artifacts
+**/tsconfig.tsbuildinfo
+**/.vercel/
