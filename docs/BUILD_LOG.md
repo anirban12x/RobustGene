@@ -58,3 +58,21 @@ backend/venv/Scripts/python.exe backend/scripts/make_demo.py
 Push-Location backend; ./venv/Scripts/pytest.exe test_algo.py -v; Pop-Location
 # 11 passed in 3.24s
 ```
+
+---
+
+## Gate G2: API
+**Date:** 2026-12-12
+
+### Implemented Modules
+- `backend/app/core/dataset_store.py` (thread-safe in-memory `dataset_id` -> `nx.Graph` store)
+- `backend/app/api/schemas.py` (strict Pydantic models matching `03_API_Contracts.md`)
+- `backend/app/api/endpoints.py` (`/api/health`, `/api/upload`, `/api/analyze` with `response_model` and sync `def` threadpool execution)
+- `backend/app/main.py` (CORS for `http://localhost:3000`, logging, router registration)
+- `backend/test_api.py` (11 integration tests covering all endpoints, fields, and 400/404/413/422/500 error codes)
+
+### Commands & Output
+```powershell
+Push-Location backend; ./venv/Scripts/pytest.exe -v; Pop-Location
+# 22 passed, 1 warning in 17.99s
+```
