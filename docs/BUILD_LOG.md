@@ -125,3 +125,39 @@ Push-Location frontend; npm run typecheck; npm run build; Pop-Location
 backend/venv/Scripts/python.exe backend/scripts/browser_qa.py
 # status: PASS, execution_time_ms: 952, console_errors: 0, page_errors: 0
 ```
+
+---
+
+## Gate G4: Scientific Evaluation
+**Date:** 2026-12-12
+**Status:** **SKIPPED** (stopped at user request during long Yeast 10-seed execution)
+- Downloaded and verified official STRING v12.0 Yeast PPI (`4932`, `>= 700`: 5,791 nodes, 104,188 edges) and SGD `phenotype_data.tab` (`null`/`inviable`: 1,237 essential ORFs, 1,188 matched).
+- Implemented `backend/evaluation/run_evaluation.py`; full execution deferred, so `results/` tables/figures are not generated.
+
+---
+
+## Gate G5: Release
+**Date:** 2026-12-12
+
+### Deliverables Written
+- `README.md`
+- `docs/EVALUATION.md`
+- `docs/REPORT.md`
+- `docs/SLIDES.md` (14 slides)
+- `docs/DEMO_SCRIPT.md`
+- `docs/VIVA_GUIDE.md` (plain-language guide, `TP53` hand trace, 26 Q&As)
+
+### NFR01 Runtime Verification & Regression Tests
+```powershell
+Push-Location backend; ./venv/Scripts/pytest.exe -v; Pop-Location
+# 22 passed, 1 warning in 3.70s
+
+# Demo 500n/1491e: 885.7 ms (NFR01 limit: < 5000 ms)
+# BA 1000n/2991e: 2078.6 ms (NFR01 limit: < 10000 ms)
+```
+
+### Hostile Review Findings
+1. **G4 Evaluation unverified:** `backend/evaluation/run_evaluation.py` was not run to completion; `results/` is empty until executed.
+2. **In-memory store growth:** `DatasetStore` has no TTL/eviction; repeated uploads without server restart accumulate in RAM.
+3. **Single-worker constraint:** `uvicorn` must run with 1 worker (`--workers 1` default) so `/api/analyze` sees uploaded `dataset_id`s.
+4. **Fresh-clone check:** Setup commands were verified in the workspace rather than a separate fresh clone directory.

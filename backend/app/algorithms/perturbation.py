@@ -11,22 +11,18 @@ from app.algorithms.pagerank_engine import run_pagerank
 from app.utils.helpers import make_rng, rank_scores
 
 
-def run_swi(
+def run_swi_with_mean_pr(
     graph: nx.Graph,
     k: int,
     p: float,
     damping: float,
     seed: int,
-) -> tuple[dict[str, float], dict[str, float]]:
-    """Run Stochastic Weight & Interaction (SWI) perturbation.
-
-    Returns (stability, top10_frequency) dictionaries keyed by gene ID.
-    Does not mutate the input graph.
-    """
+) -> tuple[dict[str, float], dict[str, float], dict[str, float]]:
+    """Run SWI perturbation and also return mean PageRank across the K variants."""
     nodes = sorted(str(n) for n in graph.nodes())
     total_nodes = len(nodes)
     if total_nodes == 0:
-        return {}, {}
+        return {}, {}, {}
 
     sorted_edges = sorted((min(str(u), str(v)), max(str(u), str(v))) for u, v in graph.edges())
     total_edges = len(sorted_edges)
@@ -34,6 +30,7 @@ def run_swi(
     top_n = min(10, total_nodes)
 
     rank_matrix = np.empty((k, total_nodes), dtype=np.float64)
+    pr_matrix = np.empty((k, total_nodes), dtype=np.float64)
 
     for variant_idx in range(1, k + 1):
         rng = make_rng(seed + variant_idx)
@@ -52,13 +49,32 @@ def run_swi(
         pr_k = run_pagerank(g_k, damping=damping)
         ranks_k = rank_scores(pr_k)
         rank_matrix[variant_idx - 1, :] = [ranks_k[node] for node in nodes]
+        pr_matrix[variant_idx - 1, :] = [pr_k[node] for node in nodes]
 
     stds = np.std(rank_matrix, axis=0, ddof=0)
     stabilities = np.clip(1.0 - stds / float(total_nodes), 0.0, 1.0)
     top10_freqs = np.mean(rank_matrix <= top_n, axis=0)
+    mean_prs = np.mean(pr_matrix, axis=0)
 
     stability = {node: float(stabilities[i]) for i, node in enumerate(nodes)}
     top10_frequency = {node: float(top10_freqs[i]) for i, node in enumerate(nodes)}
+    mean_pr = {node: float(mean_prs[i]) for i, node in enumerate(nodes)}
+    return stability, top10_frequency, mean_pr
+
+
+def run_swi(
+    graph: nx.Graph,
+    k: int,
+    p: float,
+    damping: float,
+    seed: int,
+) -> tuple[dict[str, float], dict[str, float]]:
+    """Run Stochastic Weight & Interaction (SWI) perturbation.
+
+    Returns (stability, top10_frequency) dictionaries keyed by gene ID.
+    Does not mutate the input graph.
+    """
+    stability, top10_frequency, _ = run_swi_with_mean_pr(graph, k, p, damping, seed)
     return stability, top10_frequency
 
 
