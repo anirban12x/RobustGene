@@ -7,57 +7,57 @@ export default function BackgroundPage() {
   return (
     <PageFrame slug="background">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Panel code="BG 02.1" title="Genes & PPI Networks">
+        <Panel code="BG 02.1" title="What Is a Protein Interaction Network?">
           <p className="max-w-[70ch] text-sm leading-relaxed text-[#475569]">
-            Proteins rarely act in isolation. A protein-protein interaction (PPI) network models
-            genes/proteins as nodes <code className="font-mono text-[#0F172A]">V</code> and physical or
-            functional associations as weighted edges <code className="font-mono text-[#0F172A]">E</code>.
-            By the centrality-lethality rule (Jeong et al., 2001), highly connected hubs are more
-            likely to be essential for cell survival.
+            Think of a cell like a social network of proteins. Every <strong>gene/protein</strong>{" "}
+            is a dot (node), and if two proteins physically work together, we draw a line (edge)
+            between them with a confidence weight. Hub proteins that talk to dozens of partners are
+            often essential for survival (the <em>centrality-lethality rule</em>, Jeong et al., 2001).
           </p>
         </Panel>
-        <Panel code="BG 02.2" title="Why PageRank Over Degree">
+        <Panel code="BG 02.2" title="What Does PageRank Actually Do?">
           <p className="max-w-[70ch] text-sm leading-relaxed text-[#475569]">
-            Degree centrality counts only direct neighbors. Weighted PageRank (Page et al., 1999)
-            propagates importance recursively across the entire graph: a connection to a central
-            protein contributes more than a connection to a peripheral leaf, while damping factor{" "}
-            <code className="font-mono text-[#0F172A]">d</code> ensures convergence.
+            Counting connections alone (Degree) treats all neighbors equally.{" "}
+            <strong>PageRank</strong> is smarter: a gene gets a higher score if it connects to{" "}
+            <em>other important genes</em>. It works like a random walker hopping along edges (85% of
+            the time) or jumping to any random gene (15% of the time).
           </p>
         </Panel>
       </div>
 
       <DiagramFrame
-        figNum="FIG 02"
-        title="Three Sources of Noise in PPI Networks"
-        caption="Experimental PPIs suffer from false positives, missing interactions, and hub skew that distort static rankings."
+        figNum="FIG 03"
+        title="Why Biological Networks Lie (3 Common Data Problems)"
+        caption="Experimental protein interaction maps are never 100% clean—these three errors can push the wrong genes into the Top 10."
       >
         <svg viewBox="0 0 860 170" className="w-full min-w-[620px]" role="img" aria-label="PPI noise sources diagram">
           <rect x="20" y="25" width="250" height="120" fill="#FFFFFF" stroke="#BE123C" strokeWidth="1.5" />
           <rect x="20" y="25" width="4" height="120" fill="#BE123C" />
-          <text x="36" y="52" fontFamily="monospace" fontSize="11" fontWeight="600" fill="#BE123C">NOISE 01 · FALSE POSITIVES</text>
-          <text x="36" y="76" fontFamily="sans-serif" fontSize="13" fontWeight="600" fill="#0F172A">Spurious Edges</text>
-          <text x="36" y="98" fontFamily="sans-serif" fontSize="12" fill="#475569">High-throughput assays (Y2H, AP-MS)</text>
-          <text x="36" y="116" fontFamily="sans-serif" fontSize="12" fill="#475569">record non-physiological bindings.</text>
+          <text x="36" y="52" fontFamily="monospace" fontSize="11" fontWeight="600" fill="#BE123C">01 · FAKE LINKS</text>
+          <text x="36" y="76" fontFamily="sans-serif" fontSize="13" fontWeight="600" fill="#0F172A">False Positives</text>
+          <text x="36" y="98" fontFamily="sans-serif" fontSize="12" fill="#475569">Lab tests sometimes record accidental</text>
+          <text x="36" y="116" fontFamily="sans-serif" fontSize="12" fill="#475569">protein bumps that don&apos;t happen in cells.</text>
 
           <rect x="305" y="25" width="250" height="120" fill="#FFFFFF" stroke="#B45309" strokeWidth="1.5" />
           <rect x="305" y="25" width="4" height="120" fill="#B45309" />
-          <text x="321" y="52" fontFamily="monospace" fontSize="11" fontWeight="600" fill="#B45309">NOISE 02 · FALSE NEGATIVES</text>
-          <text x="321" y="76" fontFamily="sans-serif" fontSize="13" fontWeight="600" fill="#0F172A">Missing Interactions</text>
-          <text x="321" y="98" fontFamily="sans-serif" fontSize="12" fill="#475569">True edges remain unmeasured or</text>
-          <text x="321" y="116" fontFamily="sans-serif" fontSize="12" fill="#475569">fail confidence cutoffs.</text>
+          <text x="321" y="52" fontFamily="monospace" fontSize="11" fontWeight="600" fill="#B45309">02 · MISSING LINKS</text>
+          <text x="321" y="76" fontFamily="sans-serif" fontSize="13" fontWeight="600" fill="#0F172A">False Negatives</text>
+          <text x="321" y="98" fontFamily="sans-serif" fontSize="12" fill="#475569">Real interactions get missed or filtered</text>
+          <text x="321" y="116" fontFamily="sans-serif" fontSize="12" fill="#475569">out when confidence thresholds are strict.</text>
 
           <rect x="590" y="25" width="250" height="120" fill="#FFFFFF" stroke="#6D28D9" strokeWidth="1.5" />
           <rect x="590" y="25" width="4" height="120" fill="#6D28D9" />
-          <text x="606" y="52" fontFamily="monospace" fontSize="11" fontWeight="600" fill="#6D28D9">NOISE 03 · HUB SKEW</text>
-          <text x="606" y="76" fontFamily="sans-serif" fontSize="13" fontWeight="600" fill="#0F172A">Literature &amp; Hub Bias</text>
-          <text x="606" y="98" fontFamily="sans-serif" fontSize="12" fill="#475569">Well-studied proteins attract more</text>
-          <text x="606" y="116" fontFamily="sans-serif" fontSize="12" fill="#475569">edges and pull neighbors upward.</text>
+          <text x="606" y="52" fontFamily="monospace" fontSize="11" fontWeight="600" fill="#6D28D9">03 · CELEBRITY BIAS</text>
+          <text x="606" y="76" fontFamily="sans-serif" fontSize="13" fontWeight="600" fill="#0F172A">Hub &amp; Study Skew</text>
+          <text x="606" y="98" fontFamily="sans-serif" fontSize="12" fill="#475569">Famous genes (like TP53) are studied more,</text>
+          <text x="606" y="116" fontFamily="sans-serif" fontSize="12" fill="#475569">pulling their neighbors up artificially.</text>
         </svg>
       </DiagramFrame>
 
       <Callout tag="KEY IDEA">
-        When a network is noisy, a single PageRank score hides whether a gene&apos;s rank is
-        structurally robust or fragile to small edge changes and single-hub removals.
+        <strong>The Takeaway:</strong> If your input map has 10% wrong or missing links, a gene at
+        Rank #4 could drop to Rank #25 tomorrow. RobustGene tests how much each gene wobbles before
+        a biologist spends months testing it in a wet lab.
       </Callout>
     </PageFrame>
   );

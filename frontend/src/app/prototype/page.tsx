@@ -115,11 +115,15 @@ export default function PrototypePage() {
     <PageFrame slug="prototype">
       <LoadingOverlay visible={isLoading} />
 
-      <Callout tag="DECISION">
-        <strong>Early prototype: illustrative data.</strong> Stage 1 executes the live FastAPI
-        backend on either the 7-gene sample network or the 500-gene synthetic Barabasi-Albert demo
-        network with read-only default parameters. Custom CSV upload, parameter sliders, and KPI
-        summary cards unlock in Stage 2 (8th Mid).
+      <Callout tag="KEY IDEA">
+        <strong>Try RobustGene Live (Illustrative Data):</strong> Pick either the{" "}
+        <strong>7-gene example</strong> (instant, easy to trace by hand) or the{" "}
+        <strong>500-gene synthetic demo</strong>. RobustGene scores every gene, shakes 10% of
+        edges 50 times, and knocks out top hubs 1-by-1 to show you which top genes are truly
+        reliable.{" "}
+        <span className="text-[#475569]">
+          (Custom CSV uploads and parameter sliders unlock via the Settings gear icon in the top bar.)
+        </span>
       </Callout>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -189,26 +193,41 @@ export default function PrototypePage() {
           rightLabel={allowSliders ? "TUNABLE" : "READ-ONLY DEFAULTS"}
         >
           {!allowSliders ? (
-            <dl className="space-y-2 font-mono text-xs">
-              <div className="flex justify-between border-b border-[#CBD5E1] pb-1">
-                <dt className="text-[#475569]">damping_factor (d)</dt>
-                <dd className="font-semibold">0.85</dd>
+            <dl className="space-y-2.5 text-xs">
+              <div className="border-b border-[#CBD5E1] pb-1.5">
+                <div className="flex justify-between font-mono">
+                  <dt className="text-[#1D4ED8] font-semibold">damping_factor (d)</dt>
+                  <dd className="font-semibold">0.85</dd>
+                </div>
+                <dd className="mt-0.5 text-[11px] text-[#475569]">85% chance random walker follows an edge</dd>
               </div>
-              <div className="flex justify-between border-b border-[#CBD5E1] pb-1">
-                <dt className="text-[#475569]">perturbation_rate (p)</dt>
-                <dd className="font-semibold">10%</dd>
+              <div className="border-b border-[#CBD5E1] pb-1.5">
+                <div className="flex justify-between font-mono">
+                  <dt className="text-[#B45309] font-semibold">perturbation_rate (p)</dt>
+                  <dd className="font-semibold">10%</dd>
+                </div>
+                <dd className="mt-0.5 text-[11px] text-[#475569]">Share of edges shaken in each SWI trial</dd>
               </div>
-              <div className="flex justify-between border-b border-[#CBD5E1] pb-1">
-                <dt className="text-[#475569]">num_variants (K)</dt>
-                <dd className="font-semibold">50</dd>
+              <div className="border-b border-[#CBD5E1] pb-1.5">
+                <div className="flex justify-between font-mono">
+                  <dt className="text-[#B45309] font-semibold">num_variants (K)</dt>
+                  <dd className="font-semibold">50</dd>
+                </div>
+                <dd className="mt-0.5 text-[11px] text-[#475569]">Number of random noisy networks tested</dd>
               </div>
-              <div className="flex justify-between border-b border-[#CBD5E1] pb-1">
-                <dt className="text-[#475569]">top_k_fraction</dt>
-                <dd className="font-semibold">5%</dd>
+              <div className="border-b border-[#CBD5E1] pb-1.5">
+                <div className="flex justify-between font-mono">
+                  <dt className="text-[#6D28D9] font-semibold">top_k_fraction</dt>
+                  <dd className="font-semibold">5%</dd>
+                </div>
+                <dd className="mt-0.5 text-[11px] text-[#475569]">Top hubs knocked out 1-by-1 in APT</dd>
               </div>
-              <div className="flex justify-between">
-                <dt className="text-[#475569]">seed (S)</dt>
-                <dd className="font-semibold">42</dd>
+              <div>
+                <div className="flex justify-between font-mono">
+                  <dt className="text-[#0F172A] font-semibold">seed (S)</dt>
+                  <dd className="font-semibold">42</dd>
+                </div>
+                <dd className="mt-0.5 text-[11px] text-[#475569]">Fixed seed = 100% repeatable results</dd>
               </div>
             </dl>
           ) : (
@@ -291,6 +310,65 @@ export default function PrototypePage() {
 
       {analysisResults && graphData && (
         <div className="space-y-6">
+          {/* Plain-English Result Decoder */}
+          <Panel
+            code="GUIDE"
+            title="What Do These Results Mean? (Plain-English Summary)"
+            rightLabel={`COMPLETED IN ${analysisResults.execution_time_ms} MS`}
+            important
+          >
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="space-y-2 text-xs leading-relaxed text-[#0F172A]">
+                <p>
+                  <strong>Top Trustworthy Gene:</strong>{" "}
+                  <span className="font-mono font-semibold text-[#047857]">
+                    {analysisResults.genes[0]?.id}
+                  </span>{" "}
+                  ranked <strong>#1</strong> with{" "}
+                  <span className="font-mono text-[#B45309]">
+                    {(analysisResults.genes[0]?.stability_score * 100).toFixed(1)}% stability
+                  </span>{" "}
+                  and only{" "}
+                  <span className="font-mono text-[#6D28D9]">
+                    {(analysisResults.genes[0]?.vulnerability_score * 100).toFixed(1)}% hub vulnerability
+                  </span>
+                  .
+                </p>
+                <p>
+                  <strong>How much did rankings change?</strong>{" "}
+                  {analysisResults.genes.filter((g) => g.robust_rank > g.baseline_rank).length} genes
+                  were <span className="font-semibold text-[#BE123C]">demoted</span> (wobbled under
+                  noise or leaned on hubs) and{" "}
+                  {analysisResults.genes.filter((g) => g.robust_rank < g.baseline_rank).length}{" "}
+                  genes moved up. Overall Top-10 overlap is{" "}
+                  <span className="font-mono font-semibold">
+                    {(analysisResults.metrics.top_10_overlap_jaccard * 100).toFixed(1)}%
+                  </span>
+                  .
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 text-[11px]">
+                <div className="border border-[#CBD5E1] border-l-4 border-l-[#1D4ED8] bg-[#F8FAFC] p-2">
+                  <div className="font-mono font-semibold text-[#1D4ED8]">BASELINE SCORE</div>
+                  <div className="text-[#475569]">Raw PageRank popularity</div>
+                </div>
+                <div className="border border-[#CBD5E1] border-l-4 border-l-[#B45309] bg-[#F8FAFC] p-2">
+                  <div className="font-mono font-semibold text-[#B45309]">STABILITY (0-1)</div>
+                  <div className="text-[#475569]">1.0 = rank barely moved</div>
+                </div>
+                <div className="border border-[#CBD5E1] border-l-4 border-l-[#6D28D9] bg-[#F8FAFC] p-2">
+                  <div className="font-mono font-semibold text-[#6D28D9]">VULNERABILITY (0-1)</div>
+                  <div className="text-[#475569]">0.0 = independent of hubs</div>
+                </div>
+                <div className="border border-[#CBD5E1] border-l-4 border-l-[#0F766E] bg-[#F8FAFC] p-2">
+                  <div className="font-mono font-semibold text-[#0F766E]">ROBUST SCORE</div>
+                  <div className="text-[#475569]">Click Trace on any row!</div>
+                </div>
+              </div>
+            </div>
+          </Panel>
+
           {allowKpis && (
             <MetricCards
               metrics={analysisResults.metrics}

@@ -124,7 +124,12 @@ export default function AlgorithmsPage() {
 
         <div className="grid grid-cols-1 gap-4">
           <div className="border border-[#CBD5E1] border-l-4 border-l-[#1D4ED8] p-3">
-            <div className="font-mono text-xs font-semibold text-[#1D4ED8]">1. BASELINE PAGERANK</div>
+            <div className="font-mono text-xs font-semibold text-[#1D4ED8]">
+              1. BASELINE PAGERANK — &ldquo;How popular is this gene?&rdquo;
+            </div>
+            <p className="mt-1 text-xs text-[#475569]">
+              A gene gets a higher score when other high-scoring genes connect to it with strong edge weights.
+            </p>
             <div className="mt-2 overflow-x-auto text-sm">
               <MathFormula
                 display
@@ -134,7 +139,12 @@ export default function AlgorithmsPage() {
           </div>
 
           <div className="border border-[#CBD5E1] border-l-4 border-l-[#B45309] p-3">
-            <div className="font-mono text-xs font-semibold text-[#B45309]">2. SWI STABILITY</div>
+            <div className="font-mono text-xs font-semibold text-[#B45309]">
+              2. SWI STABILITY — &ldquo;Does its rank survive 50 random shakes?&rdquo;
+            </div>
+            <p className="mt-1 text-xs text-[#475569]">
+              1.0 means its rank barely moved across K noisy networks; lower means its rank wobbled.
+            </p>
             <div className="mt-2 overflow-x-auto text-sm">
               <MathFormula
                 display
@@ -144,7 +154,12 @@ export default function AlgorithmsPage() {
           </div>
 
           <div className="border border-[#CBD5E1] border-l-4 border-l-[#6D28D9] p-3">
-            <div className="font-mono text-xs font-semibold text-[#6D28D9]">3. APT VULNERABILITY</div>
+            <div className="font-mono text-xs font-semibold text-[#6D28D9]">
+              3. APT VULNERABILITY — &ldquo;Does it collapse if a top hub is deleted?&rdquo;
+            </div>
+            <p className="mt-1 text-xs text-[#475569]">
+              0.0 means independent of top hubs; closer to 1.0 means its score depended heavily on a deleted hub.
+            </p>
             <div className="mt-2 overflow-x-auto text-sm">
               <MathFormula
                 display
@@ -154,7 +169,12 @@ export default function AlgorithmsPage() {
           </div>
 
           <div className="border border-[#CBD5E1] border-l-4 border-l-[#0F766E] p-3">
-            <div className="font-mono text-xs font-semibold text-[#0F766E]">4. ROBUST SCORE</div>
+            <div className="font-mono text-xs font-semibold text-[#0F766E]">
+              4. ROBUST SCORE — &ldquo;Popularity × Stability × Independence&rdquo;
+            </div>
+            <p className="mt-1 text-xs text-[#475569]">
+              Combines baseline importance with both reliability checks so unstable or hub-dependent genes drop.
+            </p>
             <div className="mt-2 overflow-x-auto text-sm">
               <MathFormula
                 display
