@@ -1,189 +1,135 @@
-"use client";
+import { Callout } from "@/components/spec/Callout";
+import { DiagramFrame } from "@/components/spec/DiagramFrame";
+import { PageFrame } from "@/components/spec/PageFrame";
+import { Panel } from "@/components/spec/Panel";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
-import { Play, SlidersHorizontal } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Slider } from "@/components/ui/slider";
-import { FileDropzone } from "@/components/upload/FileDropzone";
-import { LoadingOverlay } from "@/components/upload/LoadingOverlay";
-import { useAnalysis } from "@/hooks/useAnalysis";
-import { useRobustGeneStore } from "@/lib/store";
-
-export default function UploadPage() {
-  const {
-    filename,
-    isDemo,
-    datasetId,
-    stats,
-    isLoading,
-    parameters,
-    setParameters,
-  } = useRobustGeneStore();
-
-  const {
-    uploadError,
-    isUploading,
-    handleUploadFile,
-    handleLoadDemo,
-    handleRunAnalysis,
-  } = useAnalysis();
-
+export default function OverviewPage() {
   return (
-    <div className="space-y-6">
-      <LoadingOverlay visible={isLoading} />
-
-      <div className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-50">
-          Network Upload &amp; Perturbation Configuration
-        </h1>
-        <p className="text-sm text-slate-400">
-          Upload your biological interaction network to measure PageRank rank stability, hub dependence, and Robust Score.
-        </p>
+    <PageFrame slug="overview">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <Callout tag="OBJECTIVE">
+          Quantify how reliable PageRank-based gene prioritization is when a biological interaction
+          network contains missing edges, false positives, or dominant hubs.
+        </Callout>
+        <Callout tag="KEY IDEA">
+          Instead of trusting a single static PageRank score, perturb edges stochastically (SWI) and
+          remove one hub at a time (APT) to expose per-gene rank stability and hub dependence.
+        </Callout>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>1. Interaction Network CSV</CardTitle>
-            <CardDescription>
-              Undirected weighted edges with <code className="font-mono">source</code>,{" "}
-              <code className="font-mono">target</code>, and{" "}
-              <code className="font-mono">weight</code> columns.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <FileDropzone
-              onFileSelected={(file) => handleUploadFile(file, false)}
-              onLoadDemo={handleLoadDemo}
-              isUploading={isUploading}
-              disabled={isLoading}
-              filename={filename}
-              isDemo={isDemo}
-              stats={stats}
-              error={uploadError}
-            />
-          </CardContent>
-        </Card>
+      <Panel code="SEC 01.1" title="Problem & Contribution" important>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="space-y-3 text-sm leading-relaxed text-[#0F172A]">
+            <h2 className="text-[22px] font-semibold text-[#0F172A]">Why PageRank Alone Is Insufficient</h2>
+            <p className="max-w-[70ch] text-[#475569]">
+              Protein-protein interaction (PPI) networks are incomplete and noisy. Standard PageRank
+              computes a single deterministic score from the observed graph, giving no indication
+              whether a top-ranked gene remains stable under 10% edge noise or collapses when one
+              major hub is removed.
+            </p>
+          </div>
+          <div className="space-y-3 text-sm leading-relaxed text-[#0F172A]">
+            <h2 className="text-[22px] font-semibold text-[#0F172A]">Honest Contribution</h2>
+            <p className="max-w-[70ch] text-[#475569]">
+              Early synthetic tests on 300-node scale-free graphs showed perturbation variants
+              recover clean-truth genes comparably to PageRank, not clearly better. RobustGene&apos;s
+              contribution is <strong>reproducible per-gene reliability measurement</strong>;
+              comparative performance on real Yeast PPI data is scheduled for the 8th semester.
+            </p>
+          </div>
+        </div>
+      </Panel>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <SlidersHorizontal className="h-4 w-4 text-emerald-400" />
-              2. Perturbation Parameters
-            </CardTitle>
-            <CardDescription>
-              Deterministic execution for a fixed file, parameters, and seed.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-5">
-            <div className="space-y-2">
-              <div className="flex justify-between text-xs">
-                <span className="text-slate-300">Damping factor (d)</span>
-                <span className="font-mono text-emerald-400">
-                  {parameters.damping_factor.toFixed(2)}
-                </span>
-              </div>
-              <Slider
-                aria-label="Damping factor"
-                min={0.1}
-                max={0.99}
-                step={0.01}
-                disabled={isLoading}
-                value={[parameters.damping_factor]}
-                onValueChange={([val]) => setParameters({ damping_factor: val })}
-              />
-            </div>
+      <DiagramFrame
+        figNum="FIG 01"
+        title="RobustGene End-to-End Pipeline"
+        caption="Four-stage deterministic pipeline: Graph validation -> Baseline PageRank -> SWI & APT perturbations -> Robust Score."
+      >
+        <svg viewBox="0 0 920 190" className="w-full min-w-[680px]" role="img" aria-label="RobustGene pipeline flowchart">
+          <defs>
+            <marker id="arrow-dark" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L7,3 z" fill="#0F172A" />
+            </marker>
+          </defs>
 
-            <div className="space-y-2">
-              <div className="flex justify-between text-xs">
-                <span className="text-slate-300">Perturbation rate (p)</span>
-                <span className="font-mono text-emerald-400">
-                  {Math.round(parameters.perturbation_rate * 100)}%
-                </span>
-              </div>
-              <Slider
-                aria-label="Perturbation rate"
-                min={0.01}
-                max={0.5}
-                step={0.01}
-                disabled={isLoading}
-                value={[parameters.perturbation_rate]}
-                onValueChange={([val]) => setParameters({ perturbation_rate: val })}
-              />
-            </div>
+          {/* Box 1 */}
+          <rect x="16" y="45" width="175" height="90" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.5" />
+          <rect x="16" y="45" width="4" height="90" fill="#0F172A" />
+          <text x="30" y="72" fontFamily="monospace" fontSize="11" fontWeight="600" fill="#475569">01 · INPUT CSV</text>
+          <text x="30" y="95" fontFamily="sans-serif" fontSize="14" fontWeight="600" fill="#0F172A">Graph Builder</text>
+          <text x="30" y="116" fontFamily="monospace" fontSize="11" fill="#475569">G = (V, E, W)</text>
 
-            <div className="space-y-2">
-              <div className="flex justify-between text-xs">
-                <span className="text-slate-300">SWI Variants (K)</span>
-                <span className="font-mono text-emerald-400">{parameters.num_variants}</span>
-              </div>
-              <Slider
-                aria-label="Variants K"
-                min={10}
-                max={200}
-                step={1}
-                disabled={isLoading}
-                value={[parameters.num_variants]}
-                onValueChange={([val]) => setParameters({ num_variants: val })}
-              />
-            </div>
+          <line x1="191" y1="90" x2="232" y2="90" stroke="#0F172A" strokeWidth="1.5" markerEnd="url(#arrow-dark)" />
 
-            <div className="space-y-2">
-              <div className="flex justify-between text-xs">
-                <span className="text-slate-300">Top-K hub fraction</span>
-                <span className="font-mono text-emerald-400">
-                  {Math.round(parameters.top_k_fraction * 100)}%
-                </span>
-              </div>
-              <Slider
-                aria-label="Top-K hub fraction"
-                min={0.01}
-                max={0.2}
-                step={0.01}
-                disabled={isLoading}
-                value={[parameters.top_k_fraction]}
-                onValueChange={([val]) => setParameters({ top_k_fraction: val })}
-              />
-            </div>
+          {/* Box 2 */}
+          <rect x="235" y="45" width="185" height="90" fill="#FFFFFF" stroke="#1D4ED8" strokeWidth="1.5" />
+          <rect x="235" y="45" width="4" height="90" fill="#1D4ED8" />
+          <text x="249" y="72" fontFamily="monospace" fontSize="11" fontWeight="600" fill="#1D4ED8">02 · BASELINE</text>
+          <text x="249" y="95" fontFamily="sans-serif" fontSize="14" fontWeight="600" fill="#0F172A">Weighted PageRank</text>
+          <text x="249" y="116" fontFamily="monospace" fontSize="11" fill="#475569">PR(v), d = 0.85</text>
 
-            <div className="space-y-2">
-              <label htmlFor="seed-input" className="block text-xs text-slate-300">
-                Random seed (0 to 2,147,483,647)
-              </label>
-              <Input
-                id="seed-input"
-                type="number"
-                min={0}
-                max={2147483647}
-                disabled={isLoading}
-                value={parameters.seed}
-                onChange={(e) => {
-                  const parsed = Number.parseInt(e.target.value, 10);
-                  if (Number.isNaN(parsed)) {
-                    setParameters({ seed: 0 });
-                  } else {
-                    setParameters({
-                      seed: Math.max(0, Math.min(2147483647, parsed)),
-                    });
-                  }
-                }}
-              />
-            </div>
+          {/* Split arrows */}
+          <polyline points="420,90 448,90 448,46 476,46" fill="none" stroke="#0F172A" strokeWidth="1.5" markerEnd="url(#arrow-dark)" />
+          <polyline points="420,90 448,90 448,134 476,134" fill="none" stroke="#0F172A" strokeWidth="1.5" markerEnd="url(#arrow-dark)" />
 
-            <Button
-              type="button"
-              size="lg"
-              className="w-full"
-              disabled={!datasetId || isLoading || isUploading}
-              onClick={handleRunAnalysis}
-            >
-              <Play className="mr-2 h-4 w-4" />
-              Run Analysis
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+          {/* Box 3A: SWI */}
+          <rect x="479" y="12" width="205" height="68" fill="#FFFFFF" stroke="#B45309" strokeWidth="1.5" />
+          <rect x="479" y="12" width="4" height="68" fill="#B45309" />
+          <text x="492" y="34" fontFamily="monospace" fontSize="11" fontWeight="600" fill="#B45309">03A · SWI (K TRIALS)</text>
+          <text x="492" y="54" fontFamily="sans-serif" fontSize="13" fontWeight="600" fill="#0F172A">Stability(v) &amp; Top-10 Freq</text>
+          <text x="492" y="70" fontFamily="monospace" fontSize="10" fill="#475569">seed S + k, p = 10%</text>
+
+          {/* Box 3B: APT */}
+          <rect x="479" y="100" width="205" height="68" fill="#FFFFFF" stroke="#6D28D9" strokeWidth="1.5" />
+          <rect x="479" y="100" width="4" height="68" fill="#6D28D9" />
+          <text x="492" y="122" fontFamily="monospace" fontSize="11" fontWeight="600" fill="#6D28D9">03B · APT (1-BY-1 HUBS)</text>
+          <text x="492" y="142" fontFamily="sans-serif" fontSize="13" fontWeight="600" fill="#0F172A">Vulnerability(v)</text>
+          <text x="492" y="158" fontFamily="monospace" fontSize="10" fill="#475569">top_k_fraction = 5%</text>
+
+          {/* Merge arrows */}
+          <polyline points="684,46 708,46 708,90 726,90" fill="none" stroke="#0F172A" strokeWidth="1.5" />
+          <polyline points="684,134 708,134 708,90 726,90" fill="none" stroke="#0F172A" strokeWidth="1.5" markerEnd="url(#arrow-dark)" />
+
+          {/* Box 4: Robust Score */}
+          <rect x="729" y="45" width="175" height="90" fill="#FFFFFF" stroke="#0F766E" strokeWidth="1.5" />
+          <rect x="729" y="45" width="4" height="90" fill="#0F766E" />
+          <text x="742" y="72" fontFamily="monospace" fontSize="11" fontWeight="600" fill="#0F766E">04 · SCORING</text>
+          <text x="742" y="95" fontFamily="sans-serif" fontSize="14" fontWeight="600" fill="#0F172A">Robust Score</text>
+          <text x="742" y="116" fontFamily="monospace" fontSize="11" fill="#475569">PR * Stab * (1-Vuln)</text>
+        </svg>
+      </DiagramFrame>
+
+      <Panel code="SEC 01.2" title="Project Team & Supervision" rightLabel="GROUP 14 · 7TH SEM FINAL">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Member / Role</TableHead>
+              <TableHead>Name</TableHead>
+              <TableHead>Current Status</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow>
+              <TableCell className="font-mono text-xs text-[#475569]">PROJECT GUIDE</TableCell>
+              <TableCell className="font-semibold">Dr. Tapan Chowdhury</TableCell>
+              <TableCell className="font-mono text-xs">Faculty Supervisor</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell className="font-mono text-xs text-[#475569]">GROUP 14</TableCell>
+              <TableCell>Angan Nath, Anirban Bandyopadhyay, Anwesha Bhattacharya, Priyobrata Mondal</TableCell>
+              <TableCell className="font-mono text-xs">Individual roles pending confirmation</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </Panel>
+    </PageFrame>
   );
 }

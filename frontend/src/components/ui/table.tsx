@@ -3,14 +3,19 @@ import { cn } from "@/lib/utils";
 
 export function Table({ className, ...props }: React.HTMLAttributes<HTMLTableElement>) {
   return (
-    <div className="relative w-full overflow-x-auto">
-      <table className={cn("w-full caption-bottom text-sm", className)} {...props} />
+    <div className="relative w-full overflow-x-auto border border-[#CBD5E1]">
+      <table className={cn("w-full caption-bottom border-collapse text-sm", className)} {...props} />
     </div>
   );
 }
 
 export function TableHeader({ className, ...props }: React.HTMLAttributes<HTMLTableSectionElement>) {
-  return <thead className={cn("border-b border-slate-800", className)} {...props} />;
+  return (
+    <thead
+      className={cn("sticky top-0 z-10 border-b border-[#0F172A] bg-[#F1F5F9]", className)}
+      {...props}
+    />
+  );
 }
 
 export function TableBody({ className, ...props }: React.HTMLAttributes<HTMLTableSectionElement>) {
@@ -20,7 +25,7 @@ export function TableBody({ className, ...props }: React.HTMLAttributes<HTMLTabl
 export function TableRow({ className, ...props }: React.HTMLAttributes<HTMLTableRowElement>) {
   return (
     <tr
-      className={cn("border-b border-slate-800/70 transition-colors hover:bg-slate-800/40", className)}
+      className={cn("h-9 border-b border-[#CBD5E1] transition-colors hover:bg-[#F8FAFC]", className)}
       {...props}
     />
   );
@@ -29,12 +34,15 @@ export function TableRow({ className, ...props }: React.HTMLAttributes<HTMLTable
 export function TableHead({ className, ...props }: React.ThHTMLAttributes<HTMLTableCellElement>) {
   return (
     <th
-      className={cn("h-10 px-3 text-left align-middle text-xs font-medium text-slate-400", className)}
+      className={cn(
+        "h-9 px-3 text-left align-middle font-mono text-xs font-semibold uppercase tracking-wide text-[#0F172A]",
+        className,
+      )}
       {...props}
     />
   );
 }
 
 export function TableCell({ className, ...props }: React.TdHTMLAttributes<HTMLTableCellElement>) {
-  return <td className={cn("px-3 py-2.5 align-middle text-slate-200", className)} {...props} />;
+  return <td className={cn("px-3 py-1.5 align-middle text-[#0F172A]", className)} {...props} />;
 }

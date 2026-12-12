@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { ArrowUpDown, ChevronLeft, ChevronRight, Calculator } from "lucide-react";
+import { ArrowUpDown, Calculator, ChevronLeft, ChevronRight } from "lucide-react";
+import { Panel } from "@/components/spec/Panel";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -55,109 +55,111 @@ export function GeneDataTable({ genes }: { genes: GeneResult[] }) {
     setPage(1);
   };
 
-  const columns: { key: SortKey; label: string }[] = [
+  const columns: { key: SortKey; label: string; numeric?: boolean }[] = [
     { key: "id", label: "Gene ID" },
-    { key: "baseline_score", label: "Baseline Score" },
-    { key: "baseline_rank", label: "Baseline Rank" },
-    { key: "stability_score", label: "Stability" },
-    { key: "vulnerability_score", label: "Vulnerability" },
-    { key: "robust_score", label: "Robust Score" },
-    { key: "robust_rank", label: "Robust Rank" },
-    { key: "top10_frequency", label: "Top-10 Frequency" },
+    { key: "baseline_score", label: "Baseline Score", numeric: true },
+    { key: "baseline_rank", label: "Base Rank", numeric: true },
+    { key: "stability_score", label: "Stability", numeric: true },
+    { key: "vulnerability_score", label: "Vulnerability", numeric: true },
+    { key: "robust_score", label: "Robust Score", numeric: true },
+    { key: "robust_rank", label: "Robust Rank", numeric: true },
+    { key: "top10_frequency", label: "Top-10 Freq", numeric: true },
   ];
 
   return (
-    <Card>
-      <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <CardTitle>Gene Traceability Table</CardTitle>
-          <CardDescription>
-            Showing {pageItems.length} of {genes.length} genes (25 per page). Click any column to sort.
-          </CardDescription>
-        </div>
-        <div className="flex items-center gap-2 text-xs text-slate-300">
+    <Panel
+      code="TBL 11.3"
+      title="Gene Traceability Table"
+      rightLabel={`SHOWING ${pageItems.length} OF ${genes.length} · 25/PAGE`}
+    >
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#475569]">
+        <span>Click any column header to sort. Numeric columns are right-aligned tabular figures.</span>
+        <div className="flex items-center gap-2 font-mono">
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={currentPage <= 1}
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="h-3.5 w-3.5" />
             Prev
           </Button>
           <span>
             Page {currentPage} / {totalPages}
           </span>
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
             disabled={currentPage >= totalPages}
           >
             Next
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-3.5 w-3.5" />
           </Button>
         </div>
-      </CardHeader>
+      </div>
 
-      <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              {columns.map((col) => (
-                <TableHead key={col.key}>
-                  <button
-                    type="button"
-                    onClick={() => toggleSort(col.key)}
-                    className="inline-flex items-center gap-1 hover:text-slate-100"
-                  >
-                    <span>{col.label}</span>
-                    <ArrowUpDown className="h-3 w-3 opacity-60" />
-                  </button>
-                </TableHead>
-              ))}
-              <TableHead className="text-right">Trace</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {pageItems.map((gene) => (
-              <TableRow key={gene.id}>
-                <TableCell className="font-mono font-medium text-slate-100">
-                  {gene.id}
-                </TableCell>
-                <TableCell className="tabular-nums">{gene.baseline_score.toFixed(4)}</TableCell>
-                <TableCell className="tabular-nums">#{gene.baseline_rank}</TableCell>
-                <TableCell className="tabular-nums text-emerald-400">
-                  {gene.stability_score.toFixed(4)}
-                </TableCell>
-                <TableCell className="tabular-nums text-rose-400">
-                  {gene.vulnerability_score.toFixed(4)}
-                </TableCell>
-                <TableCell className="tabular-nums font-medium text-slate-100">
-                  {gene.robust_score.toFixed(4)}
-                </TableCell>
-                <TableCell className="tabular-nums font-semibold text-emerald-400">
-                  #{gene.robust_rank}
-                </TableCell>
-                <TableCell className="tabular-nums">
-                  {(gene.top10_frequency * 100).toFixed(1)}%
-                </TableCell>
-                <TableCell className="text-right">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setSelectedGene(gene)}
-                  >
-                    <Calculator className="mr-1.5 h-3.5 w-3.5" />
-                    Trace
-                  </Button>
-                </TableCell>
-              </TableRow>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            {columns.map((col) => (
+              <TableHead key={col.key} className={col.numeric ? "text-right" : ""}>
+                <button
+                  type="button"
+                  onClick={() => toggleSort(col.key)}
+                  className="inline-flex items-center gap-1 hover:text-[#1D4ED8]"
+                >
+                  <span>{col.label}</span>
+                  <ArrowUpDown className="h-3 w-3 opacity-60" />
+                </button>
+              </TableHead>
             ))}
-          </TableBody>
-        </Table>
-      </CardContent>
+            <TableHead className="text-right">Trace</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {pageItems.map((gene) => (
+            <TableRow key={gene.id}>
+              <TableCell className="font-mono text-xs font-semibold text-[#0F172A]">
+                {gene.id}
+              </TableCell>
+              <TableCell className="text-right font-mono text-xs tabular-nums text-[#1D4ED8]">
+                {gene.baseline_score.toFixed(4)}
+              </TableCell>
+              <TableCell className="text-right font-mono text-xs tabular-nums">
+                #{gene.baseline_rank}
+              </TableCell>
+              <TableCell className="text-right font-mono text-xs tabular-nums text-[#B45309]">
+                {gene.stability_score.toFixed(4)}
+              </TableCell>
+              <TableCell className="text-right font-mono text-xs tabular-nums text-[#6D28D9]">
+                {gene.vulnerability_score.toFixed(4)}
+              </TableCell>
+              <TableCell className="text-right font-mono text-xs font-semibold tabular-nums text-[#0F766E]">
+                {gene.robust_score.toFixed(4)}
+              </TableCell>
+              <TableCell className="text-right font-mono text-xs font-semibold tabular-nums">
+                #{gene.robust_rank}
+              </TableCell>
+              <TableCell className="text-right font-mono text-xs tabular-nums">
+                {(gene.top10_frequency * 100).toFixed(1)}%
+              </TableCell>
+              <TableCell className="text-right">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setSelectedGene(gene)}
+                  className="h-7 px-2 text-xs"
+                >
+                  <Calculator className="mr-1 h-3 w-3" />
+                  Trace
+                </Button>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
 
       <TraceDialog
         gene={selectedGene}
@@ -166,6 +168,6 @@ export function GeneDataTable({ genes }: { genes: GeneResult[] }) {
           if (!open) setSelectedGene(null);
         }}
       />
-    </Card>
+    </Panel>
   );
 }

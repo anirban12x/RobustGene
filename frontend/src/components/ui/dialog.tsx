@@ -14,11 +14,11 @@ export const DialogContent = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
 >(({ className, children, ...props }, ref) => (
   <DialogPrimitive.Portal>
-    <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm" />
+    <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[#0F172A]/40" />
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed left-1/2 top-1/2 z-50 w-[92vw] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-lg border border-slate-700 bg-slate-900 p-6 text-slate-100 shadow-xl",
+        "fixed left-1/2 top-1/2 z-50 w-[92vw] max-w-lg -translate-x-1/2 -translate-y-1/2 border border-[#0F172A] bg-white p-6 text-[#0F172A]",
         className,
       )}
       {...props}
@@ -26,7 +26,7 @@ export const DialogContent = React.forwardRef<
       {children}
       <DialogPrimitive.Close
         aria-label="Close dialog"
-        className="absolute right-4 top-4 rounded-sm text-slate-400 hover:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+        className="absolute right-4 top-4 border border-[#CBD5E1] p-1 text-[#475569] hover:border-[#0F172A] hover:text-[#0F172A] focus:outline-none"
       >
         <X className="h-4 w-4" />
       </DialogPrimitive.Close>
@@ -36,7 +36,7 @@ export const DialogContent = React.forwardRef<
 DialogContent.displayName = DialogPrimitive.Content.displayName;
 
 export function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("flex flex-col space-y-1.5 text-left", className)} {...props} />;
+  return <div className={cn("flex flex-col space-y-1.5 border-b border-[#CBD5E1] pb-3 text-left", className)} {...props} />;
 }
 
 export function DialogTitle({
@@ -44,6 +44,6 @@ export function DialogTitle({
   ...props
 }: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>) {
   return (
-    <DialogPrimitive.Title className={cn("text-lg font-semibold text-slate-100", className)} {...props} />
+    <DialogPrimitive.Title className={cn("text-lg font-semibold text-[#0F172A]", className)} {...props} />
   );
 }

@@ -87,7 +87,7 @@ The header also shows total nodes and edges. If `num_variants_used` is below the
 ## 5. Non-Functional Requirements
 
 - **NFR01 Performance:** `/api/analyze` handles a 1,000-node, 3,000-edge graph in under 10 seconds, and the demo network in under 5 seconds, on the demo laptop. The UI stays responsive.
-- **NFR02 Visual design:** Dark academic theme. Background `#0F172A`, text `#F8FAFC`, emerald `#10B981` for good, rose `#F43F5E` for bad, slate `#94A3B8` for neutral. `Inter` for text and data, a monospaced font for gene IDs. Never rely on color alone: keep legends and labels.
+- **NFR02 Visual design:** Light theme only, minimal layout. Colors, notation and typography are defined in `05_Design_Content_Prompt.md`. Never rely on color alone: keep legends and labels.
 - **NFR03 Responsiveness:** Panels stack vertically on small screens.
 - **NFR04 Reliability:** Reject graphs with fewer than 5 nodes or 10 edges with a readable error toast. Nothing crashes on bad input.
 

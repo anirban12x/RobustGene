@@ -161,3 +161,28 @@ Push-Location backend; ./venv/Scripts/pytest.exe -v; Pop-Location
 2. **In-memory store growth:** `DatasetStore` has no TTL/eviction; repeated uploads without server restart accumulate in RAM.
 3. **Single-worker constraint:** `uvicorn` must run with 1 worker (`--workers 1` default) so `/api/analyze` sees uploaded `dataset_id`s.
 4. **Fresh-clone check:** Setup commands were verified in the workspace rather than a separate fresh clone directory.
+
+---
+
+## Stage 1 (7th Sem Final) — Stage Locking & Light-Mode Engineering Drawing Board Restyle
+**Date:** 2026-12-12
+
+### Implemented
+- `docs/STAGE_AUDIT.md`, `docs/stage1/{REPORT.md,REPORT.docx,PRESENTATION.pptx,DEMO_SCRIPT.md,VIVA_GUIDE.md,CHECKLIST.md,DESIGN_CHECKLIST.md}`
+- `docs/SLIDES.md` (12 slides, 15 verified citations)
+- `frontend/src/lib/stages.ts` (`NEXT_PUBLIC_UNLOCKED_STAGE` = `1` default; tested `1`, `2`, `3`)
+- Full light-mode Engineering Drawing Board restyle (`IBM Plex Sans` + `IBM Plex Mono`, `0px` radius, `1px` `#CBD5E1`/`#0F172A` rules, KaTeX, Presentation Mode, Guided Tour, print stylesheet) across all 16 pages (`01`–`16`)
+- `backend/app/main.py` CORS updated to allow both `http://localhost:3000` and `http://127.0.0.1:3000`
+- `backend/scripts/stage1_browser_qa.py` + screenshots in `docs/stage1/BACKUP/`
+
+### Verification Commands & Output
+```powershell
+Push-Location backend; ./venv/Scripts/pytest.exe -v; Pop-Location
+# 22 passed, 1 warning in 4.64s
+
+Push-Location frontend; npm run typecheck; npm run build; Pop-Location
+# tsc --noEmit: 0 errors; next build (stages 2, 3, 1): 20/20 routes built
+
+backend/venv/Scripts/python.exe backend/scripts/stage1_browser_qa.py
+# {"status": "PASS", "pages_checked": 16, "console_errors": 0, "page_errors": 0}
+```

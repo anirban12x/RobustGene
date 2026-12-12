@@ -11,7 +11,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Panel } from "@/components/spec/Panel";
 import type { GeneResult } from "@/lib/types";
 
 interface ScatterPlotProps {
@@ -41,31 +41,25 @@ export function ScatterPlot({ genes }: ScatterPlotProps) {
   );
 
   return (
-    <Card className="flex flex-col">
-      <CardHeader>
-        <CardTitle>Baseline vs. Robust Rank</CardTitle>
-        <CardDescription>
-          Diagonal marks no rank change. Dots above the line were demoted; dots below were promoted.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex-1">
-        <div className="h-[380px] w-full">
+    <Panel code="FIG 11.2" title="Baseline Rank vs. Robust Rank" rightLabel="Y=X DIAGONAL">
+      <div className="space-y-2">
+        <div className="h-[380px] w-full border border-[#CBD5E1] bg-white p-2">
           <ResponsiveContainer width="100%" height="100%">
             <ScatterChart margin={{ top: 12, right: 16, bottom: 20, left: 8 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
+              <CartesianGrid stroke="#E2E8F0" />
               <XAxis
                 type="number"
                 dataKey="baseline_rank"
                 name="Baseline Rank"
                 domain={[1, Math.max(2, n)]}
-                stroke="#94A3B8"
-                tick={{ fill: "#94A3B8", fontSize: 12 }}
+                stroke="#0F172A"
+                tick={{ fill: "#475569", fontSize: 11 }}
                 label={{
-                  value: "Baseline Rank",
+                  value: "Baseline Rank (1 = highest)",
                   position: "insideBottom",
                   offset: -10,
-                  fill: "#94A3B8",
-                  fontSize: 12,
+                  fill: "#0F172A",
+                  fontSize: 11,
                 }}
               />
               <YAxis
@@ -73,14 +67,14 @@ export function ScatterPlot({ genes }: ScatterPlotProps) {
                 dataKey="robust_rank"
                 name="Robust Rank"
                 domain={[1, Math.max(2, n)]}
-                stroke="#94A3B8"
-                tick={{ fill: "#94A3B8", fontSize: 12 }}
+                stroke="#0F172A"
+                tick={{ fill: "#475569", fontSize: 11 }}
                 label={{
-                  value: "Robust Rank",
+                  value: "Robust Rank (1 = highest)",
                   angle: -90,
                   position: "insideLeft",
-                  fill: "#94A3B8",
-                  fontSize: 12,
+                  fill: "#0F172A",
+                  fontSize: 11,
                 }}
               />
               <ReferenceLine
@@ -88,7 +82,7 @@ export function ScatterPlot({ genes }: ScatterPlotProps) {
                   { x: 1, y: 1 },
                   { x: Math.max(2, n), y: Math.max(2, n) },
                 ]}
-                stroke="#94A3B8"
+                stroke="#0F172A"
                 strokeDasharray="4 4"
               />
               <Tooltip
@@ -97,32 +91,29 @@ export function ScatterPlot({ genes }: ScatterPlotProps) {
                   if (!active || !payload || payload.length === 0) return null;
                   const pt = payload[0].payload as ScatterPoint;
                   return (
-                    <div className="rounded-md border border-slate-700 bg-slate-900/95 px-3 py-2 text-xs shadow-lg">
-                      <div className="font-mono font-semibold text-slate-100">{pt.id}</div>
-                      <div className="mt-1 text-slate-300">
-                        Stability:{" "}
-                        <span className="font-medium text-emerald-400">
-                          {pt.stability_score.toFixed(4)}
-                        </span>
+                    <div className="border border-[#0F172A] bg-white px-3 py-2 text-xs">
+                      <div className="font-mono font-semibold text-[#0F172A]">{pt.id}</div>
+                      <div className="mt-1 font-mono text-[#475569]">
+                        Stability: <span className="font-semibold text-[#B45309]">{pt.stability_score.toFixed(4)}</span>
                       </div>
-                      <div className="text-slate-300">
-                        Vulnerability:{" "}
-                        <span className="font-medium text-rose-400">
-                          {pt.vulnerability_score.toFixed(4)}
-                        </span>
+                      <div className="font-mono text-[#475569]">
+                        Vulnerability: <span className="font-semibold text-[#6D28D9]">{pt.vulnerability_score.toFixed(4)}</span>
                       </div>
-                      <div className="mt-0.5 text-slate-400">
-                        Rank #{pt.baseline_rank} → #{pt.robust_rank}
+                      <div className="mt-0.5 font-mono text-[#0F172A]">
+                        Rank #{pt.baseline_rank} -&gt; #{pt.robust_rank}
                       </div>
                     </div>
                   );
                 }}
               />
-              <Scatter name="Genes" data={data} fill="#10B981" fillOpacity={0.8} />
+              <Scatter name="Genes" data={data} fill="#0F766E" fillOpacity={0.85} />
             </ScatterChart>
           </ResponsiveContainer>
         </div>
-      </CardContent>
-    </Card>
+        <p className="text-xs text-[#475569]">
+          Dots above the dashed diagonal were demoted; dots below were promoted.
+        </p>
+      </div>
+    </Panel>
   );
 }

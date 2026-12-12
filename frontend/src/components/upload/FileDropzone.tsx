@@ -31,12 +31,7 @@ export function FileDropzone({
 
   const handleFiles = (files: FileList | null) => {
     if (!files || files.length === 0) return;
-    const file = files[0];
-    if (!file.name.toLowerCase().endsWith(".csv")) {
-      onFileSelected(file);
-      return;
-    }
-    onFileSelected(file);
+    onFileSelected(files[0]);
   };
 
   return (
@@ -61,10 +56,8 @@ export function FileDropzone({
             inputRef.current?.click();
           }
         }}
-        className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed p-8 text-center transition-colors ${
-          isDragging
-            ? "border-emerald-400 bg-emerald-500/10"
-            : "border-slate-700 bg-slate-950/60 hover:border-slate-500"
+        className={`flex cursor-pointer flex-col items-center justify-center border-2 border-dashed p-6 text-center transition-colors ${
+          isDragging ? "border-[#0F172A] bg-[#F1F5F9]" : "border-[#CBD5E1] bg-white hover:border-[#0F172A]"
         } ${disabled ? "pointer-events-none opacity-60" : ""}`}
       >
         <input
@@ -75,51 +68,36 @@ export function FileDropzone({
           onChange={(e) => handleFiles(e.target.files)}
           aria-label="Upload CSV interaction network"
         />
-        <UploadCloud className="mb-3 h-10 w-10 text-emerald-400" />
-        <p className="text-sm font-medium text-slate-100">
-          {isUploading
-            ? "Validating and building network..."
-            : "Drag and drop your network CSV here, or click to browse"}
+        <UploadCloud className="mb-2 h-8 w-8 text-[#1D4ED8]" />
+        <p className="text-sm font-semibold text-[#0F172A]">
+          {isUploading ? "Validating CSV..." : "Drag and drop network CSV, or click to browse"}
         </p>
-        <p className="mt-1 text-xs text-slate-400">
-          Required columns: <code className="font-mono text-slate-200">source, target, weight</code>{" "}
-          (max 5 MB, 5–5,000 nodes, 10–50,000 edges)
+        <p className="mt-1 font-mono text-xs text-[#475569]">
+          Columns: source, target, weight (max 5 MB, 5-5000 nodes, 10-50000 edges)
         </p>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={onLoadDemo}
-          disabled={disabled || isUploading}
-        >
-          <Database className="mr-2 h-4 w-4 text-emerald-400" />
+        <Button type="button" variant="secondary" onClick={onLoadDemo} disabled={disabled || isUploading}>
+          <Database className="mr-2 h-4 w-4 text-[#1D4ED8]" />
           Load Demo Network (Synthetic Data)
         </Button>
 
         {stats && filename && (
-          <div className="flex items-center gap-2 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-200">
-            <FileSpreadsheet className="h-4 w-4 text-emerald-400" />
-            <span className="font-mono">{filename}</span>
-            {isDemo && (
-              <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300">
-                Synthetic Data
-              </span>
-            )}
-            <span className="text-slate-300">
-              {stats.total_nodes} nodes · {stats.total_edges} edges · density {stats.density.toFixed(3)}
+          <div className="flex items-center gap-2 border border-[#0F172A] bg-[#F1F5F9] px-3 py-1.5 font-mono text-xs text-[#0F172A]">
+            <FileSpreadsheet className="h-4 w-4 text-[#047857]" />
+            <span>{filename}</span>
+            {isDemo && <span className="bg-[#B45309] px-1.5 py-0.5 text-[10px] text-white">SYNTHETIC DATA</span>}
+            <span className="text-[#475569]">
+              {stats.total_nodes}N · {stats.total_edges}E · d={stats.density.toFixed(3)}
             </span>
           </div>
         )}
       </div>
 
       {error && (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-md border border-rose-500/50 bg-rose-500/10 p-3 text-sm text-rose-200"
-        >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+        <div role="alert" className="flex items-start gap-2 border border-[#BE123C] border-l-4 bg-white p-3 text-xs text-[#BE123C]">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}

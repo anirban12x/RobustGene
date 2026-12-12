@@ -17,26 +17,26 @@ export function LoadingOverlay({ visible }: { visible: boolean }) {
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40"
     >
-      <div className="w-full max-w-md rounded-xl border border-slate-700 bg-slate-900 p-6 shadow-2xl">
-        <div className="flex items-center gap-3">
-          <Loader2 className="h-6 w-6 animate-spin text-emerald-400" />
+      <div className="w-full max-w-md border border-[#0F172A] bg-white p-6">
+        <div className="flex items-center gap-3 border-b border-[#CBD5E1] pb-4">
+          <Loader2 className="h-5 w-5 animate-spin text-[#0F172A]" />
           <div>
-            <h2 className="text-base font-semibold text-slate-100">
+            <h2 className="font-mono text-sm font-semibold uppercase tracking-wider text-[#0F172A]">
               Running Perturbation Analysis
             </h2>
-            <p className="text-xs text-slate-400">
-              Computing baseline, stochastic, and hub-removal rankings...
+            <p className="text-xs text-[#475569]">
+              Executing deterministic baseline, SWI, and APT pipeline...
             </p>
           </div>
         </div>
 
-        <ul className="mt-5 space-y-2 border-t border-slate-800 pt-4 text-sm text-slate-300">
-          {STAGES.map((stage) => (
+        <ul className="mt-4 space-y-2 font-mono text-xs text-[#0F172A]">
+          {STAGES.map((stage, idx) => (
             <li key={stage} className="flex items-center gap-2.5">
-              <span className="h-2 w-2 rounded-full bg-emerald-400/70" />
-              <span>{stage}</span>
+              <span className="inline-block h-2 w-2 bg-[#1D4ED8]" />
+              <span>0{idx + 1} · {stage}</span>
             </li>
           ))}
         </ul>
