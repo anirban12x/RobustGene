@@ -160,10 +160,10 @@ For the sample CSV in `01_Architecture.md` with default parameters (7 genes, so 
 
 | Gene | Baseline rank | PageRank | Vulnerability |
 |---|---|---|---|
-| TP53 | 1 | 0.191 | 0.109 |
-| EGFR | 2 | 0.150 | 0.135 |
-| EP300 | 3 | 0.146 | 0.060 |
-| MDM2 | 4 | 0.136 | 0.065 |
-| GRB2 | 5 | 0.131 | 0.085 |
-| BRCA1 | 6 | 0.129 | 0.051 |
-| SOS1 | 7 | 0.118 | 0.156 |
+| TP53 | 1 | 0.196 | 0.109 |
+| EP300 | 2 | 0.150 | 0.072 |
+| EGFR | 3 | 0.149 | 0.140 |
+| GRB2 | 4 | 0.133 | 0.081 |
+| MDM2 | 5 | 0.131 | 0.072 |
+| BRCA1 | 6 | 0.124 | 0.060 |
+| SOS1 | 7 | 0.117 | 0.161 |

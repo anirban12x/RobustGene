@@ -1,0 +1,23 @@
+"""Application configuration, constants, defaults, and limits."""
+
+API_VERSION = "1.0.0"
+
+# Upload limits (03_API_Contracts.md)
+MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024  # 5 MB
+MIN_NODES = 5
+MIN_EDGES = 10
+MAX_NODES = 5_000
+MAX_EDGES = 50_000
+
+# Algorithm limits and defaults (02_Algorithms.md, 03_API_Contracts.md)
+DEFAULT_DAMPING_FACTOR = 0.85
+DEFAULT_PERTURBATION_RATE = 0.1
+DEFAULT_NUM_VARIANTS = 50
+DEFAULT_TOP_K_FRACTION = 0.05
+DEFAULT_SEED = 42
+
+LARGE_GRAPH_EDGE_THRESHOLD = 20_000
+LARGE_GRAPH_MAX_VARIANTS = 30
+
+PAGERANK_MAX_ITER = 1000
+PAGERANK_TOL = 1e-10

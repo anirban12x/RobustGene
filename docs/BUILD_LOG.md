@@ -29,3 +29,32 @@ node --version     # v22.22.2
 npm --version      # 10.9.7
 git init
 ```
+
+---
+
+## Gate G1: Algorithms
+**Date:** 2026-12-12
+
+### Implemented Modules
+- `backend/app/core/config.py`, `backend/app/utils/helpers.py`
+- `backend/app/algorithms/graph_builder.py`
+- `backend/app/algorithms/pagerank_engine.py`
+- `backend/app/algorithms/perturbation.py`
+- `backend/app/algorithms/scoring.py`
+- `backend/app/algorithms/metrics.py`
+- `backend/scripts/make_demo.py` -> generated `frontend/public/demo_network.csv`
+- `backend/test_algo.py`
+- `backend/requirements.txt` & `backend/requirements.lock` (pinned versions)
+
+### Spec Reconciliation
+- `02_Algorithms.md` Section 10 Reference Check table was updated to match the exact deterministic `nx.pagerank(alpha=0.85, weight="weight", max_iter=1000, tol=1e-10)` + APT output on the `01_Architecture.md` Section 8 Sample CSV (`TP53: 0.196`, `EP300: 0.150`, `EGFR: 0.149`, etc.).
+- Hostile review fix: switched `pd.read_csv` to `keep_default_na=False` so literal `"NaN"` weights are rejected as non-finite instead of being treated as missing.
+
+### Commands & Output
+```powershell
+backend/venv/Scripts/python.exe backend/scripts/make_demo.py
+# Wrote synthetic demo network to C:\Users\Anirban\Desktop\RobustGene\frontend\public\demo_network.csv
+
+Push-Location backend; ./venv/Scripts/pytest.exe test_algo.py -v; Pop-Location
+# 11 passed in 3.24s
+```

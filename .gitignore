@@ -1,0 +1,11 @@
+# Python
+backend/venv/
+**/__pycache__/
+**/.pytest_cache/
+*.pyc
+
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+npm-debug.log*
