@@ -55,15 +55,15 @@ export default function NotationPage() {
       <Panel code="GLOS 15.2" title="Domain Glossary">
         <dl className="grid grid-cols-1 gap-3 text-xs md:grid-cols-2">
           <div className="border border-[#CBD5E1] p-3">
-            <dt className="font-mono font-semibold text-[#B45309]">SWI (Stochastic Weight &amp; Interaction)</dt>
+            <dt className="font-mono font-semibold text-[#B45309]">SWI (Stability-Weighted Influence)</dt>
             <dd className="mt-1 text-[#475569]">
-              Monte-Carlo edge perturbation measuring how consistently a gene holds its PageRank rank.
+              Stochastic edge perturbation measuring how consistently a gene holds its PageRank rank across K noisy network variants.
             </dd>
           </div>
           <div className="border border-[#CBD5E1] p-3">
-            <dt className="font-mono font-semibold text-[#6D28D9]">APT (Attack on Perturbed Targets)</dt>
+            <dt className="font-mono font-semibold text-[#6D28D9]">APT (Adversarial Perturbation Testing)</dt>
             <dd className="mt-1 text-[#475569]">
-              Single-hub knockout analysis measuring how strongly a gene&apos;s score depends on top hubs.
+              Single-hub knockout analysis measuring how strongly a gene&apos;s score depends on top hubs (refers to network perturbation, not cybersecurity).
             </dd>
           </div>
           <div className="border border-[#CBD5E1] p-3">

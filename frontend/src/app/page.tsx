@@ -107,25 +107,40 @@ export default function OverviewPage() {
         </svg>
       </DiagramFrame>
 
-      <Panel code="SEC 01.2" title="Project Team & Supervision" rightLabel="GROUP 14 · 7TH SEM FINAL">
+      <Panel code="SEC 01.2" title="Project Team & Supervision" rightLabel="GROUP 14 · TECHNO MAIN SALT LAKE">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Member / Role</TableHead>
               <TableHead>Name</TableHead>
-              <TableHead>Current Status</TableHead>
+              <TableHead>University Roll / Affiliation</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             <TableRow>
               <TableCell className="font-mono text-xs text-[#475569]">PROJECT GUIDE</TableCell>
               <TableCell className="font-semibold">Dr. Tapan Chowdhury</TableCell>
-              <TableCell className="font-mono text-xs">Faculty Supervisor</TableCell>
+              <TableCell className="font-mono text-xs">Dept. of CSE, Techno Main Salt Lake</TableCell>
             </TableRow>
             <TableRow>
-              <TableCell className="font-mono text-xs text-[#475569]">GROUP 14</TableCell>
-              <TableCell>Angan Nath, Anirban Bandyopadhyay, Anwesha Bhattacharya, Priyobrata Mondal</TableCell>
-              <TableCell className="font-mono text-xs">Individual roles pending confirmation</TableCell>
+              <TableCell className="font-mono text-xs text-[#475569]">MEMBER 01</TableCell>
+              <TableCell>Angan Nath</TableCell>
+              <TableCell className="font-mono text-xs">13000123011</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell className="font-mono text-xs text-[#475569]">MEMBER 02</TableCell>
+              <TableCell>Anirban Bandyopadhyay</TableCell>
+              <TableCell className="font-mono text-xs">13000123012</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell className="font-mono text-xs text-[#475569]">MEMBER 03</TableCell>
+              <TableCell>Anwesha Bhattacharya</TableCell>
+              <TableCell className="font-mono text-xs">13000123020</TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell className="font-mono text-xs text-[#475569]">MEMBER 04</TableCell>
+              <TableCell>Priyobrata Mondal</TableCell>
+              <TableCell className="font-mono text-xs">13000123062</TableCell>
             </TableRow>
           </TableBody>
         </Table>

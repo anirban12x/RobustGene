@@ -1,7 +1,8 @@
 # RobustGene: 7th Semester Final Project Report
 
 **Title:** Reliable Gene Prioritization in Noisy Biological Networks using Perturbation Analysis  
-**Team:** Group 14 — Angan Nath, Anirban Bandyopadhyay, Anwesha Bhattacharya, Priyobrata Mondal *(individual roles pending team confirmation)*  
+**Team:** Group 14 — Angan Nath (13000123011), Anirban Bandyopadhyay (13000123012), Anwesha Bhattacharya (13000123020), Priyobrata Mondal (13000123062)  
+**Institution:** Department of Computer Science and Engineering, Techno Main Salt Lake, Kolkata – 700 091  
 **Project Guide:** Dr. Tapan Chowdhury  
 **Stage:** 7th Semester Final Evaluation (Stage 1)  
 
