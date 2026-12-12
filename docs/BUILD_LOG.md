@@ -76,3 +76,52 @@ Push-Location backend; ./venv/Scripts/pytest.exe test_algo.py -v; Pop-Location
 Push-Location backend; ./venv/Scripts/pytest.exe -v; Pop-Location
 # 22 passed, 1 warning in 17.99s
 ```
+
+---
+
+## Gate G3: Frontend
+**Date:** 2026-12-12
+
+### Implemented Files
+- `frontend/src/lib/types.ts`, `frontend/src/lib/api.ts`, `frontend/src/lib/store.ts`, `frontend/src/lib/utils.ts`
+- `frontend/src/hooks/useAnalysis.ts`
+- `frontend/src/components/ui/{button,card,input,slider,table,dialog,toast}.tsx`
+- `frontend/src/components/upload/{FileDropzone,LoadingOverlay}.tsx`
+- `frontend/src/components/charts/{MetricCards,ScatterPlot}.tsx`
+- `frontend/src/components/graph/NetworkGraph.tsx` (`next/dynamic` with `ssr: false`, deep-copied graphData)
+- `frontend/src/components/tables/{GeneDataTable,TraceDialog}.tsx`
+- `frontend/src/app/{layout,providers,page,globals.css}` and `frontend/src/app/dashboard/page.tsx`
+- `backend/scripts/browser_qa.py` (Playwright Chromium QA)
+
+### Requirements Checklist (FR01–FR13, NFR01–NFR04)
+- **FR01** Drag-and-drop `.csv` upload (`source`, `target`, `weight`): **PASS** (`FileDropzone.tsx`)
+- **FR02** Immediate readable feedback for missing columns/invalid data: **PASS** (verified in Playwright with missing-column CSV)
+- **FR03** "Load Demo Network" loads `demo_network.csv` via `/api/upload` and labels **Synthetic Data**: **PASS** (verified in Playwright)
+- **FR04** Deterministic results for same file, parameters, seed: **PASS** (verified in G1 & API)
+- **FR05** Force-directed graph with node size proportional to `baseline_score`: **PASS** (`NetworkGraph.tsx`)
+- **FR06** Node color priority (Green top-10, Red demoted, Grey unchanged/promoted): **PASS** (`NetworkGraph.tsx`)
+- **FR07** Hover shows gene ID, baseline rank, robust rank + color legend: **PASS** (`NetworkGraph.tsx`)
+- **FR08** Scatter plot X=baseline rank, Y=robust rank: **PASS** (`ScatterPlot.tsx`)
+- **FR09** Diagonal `y = x` reference line: **PASS** (`ScatterPlot.tsx`)
+- **FR10** Scatter hover shows gene ID, stability, vulnerability: **PASS** (`ScatterPlot.tsx`)
+- **FR11** All genes, sortable, paginated 25/page: **PASS** (`GeneDataTable.tsx`, verified 25 rows/page in Playwright)
+- **FR12** All 8 required columns + Top-10 Frequency: **PASS** (`GeneDataTable.tsx`)
+- **FR13** Trace button opens dialog with formula from unrounded values: **PASS** (`TraceDialog.tsx`)
+- **NFR01** Demo network < 5s: **PASS** (952 ms measured in live browser run)
+- **NFR02** Dark academic theme (`#0F172A`, `#F8FAFC`, `#10B981`, `#F43F5E`, `#94A3B8`), Inter + mono font, legends: **PASS**
+- **NFR03** Responsive vertical stacking on mobile: **PASS** (verified at `390x844`, `docs/screenshots/g3_dashboard_mobile.png`)
+- **NFR04** Reject < 5 nodes or < 10 edges with readable toast, no crashes: **PASS**
+
+### Five Genes Verified (Table, Trace Dialog, and `/api/analyze` Agree)
+- `GENE007`, `GENE008`, `GENE005`, `GENE006`, `GENE013`
+- Console errors: `0`, Page errors: `0`
+
+### Commands & Output
+```powershell
+Push-Location frontend; npm run typecheck; npm run build; Pop-Location
+# tsc --noEmit: 0 errors
+# next build: Compiled successfully, prerendered / and /dashboard
+
+backend/venv/Scripts/python.exe backend/scripts/browser_qa.py
+# status: PASS, execution_time_ms: 952, console_errors: 0, page_errors: 0
+```
